@@ -14,6 +14,7 @@ import (
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/policy/rbac"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tenant"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-managers/host/pkg/alivemgr"
 	pb "github.com/open-edge-platform/infra-managers/host/pkg/api/hostmgr/proto"
 	"github.com/open-edge-platform/infra-managers/host/pkg/errors"
@@ -32,6 +33,9 @@ func (s *server) UpdateHostStatusByHostGuid(ctx context.Context,
 	in *pb.UpdateHostStatusByHostGuidRequest,
 ) (*pb.HostStatusResp, error) {
 	zlog.Info().Msgf("Updating Host (%s) status", in.GetHostGuid())
+	//Moj span 1
+	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateHostStatusByHostGuid")
+	defer tracing.StopTrace(ctx)
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
 			err := inv_errors.Errorfc(codes.PermissionDenied, "Request is blocked by RBAC")
@@ -80,6 +84,9 @@ func (s *server) UpdateHostSystemInfoByGUID(ctx context.Context,
 	in *pb.UpdateHostSystemInfoByGUIDRequest,
 ) (*pb.UpdateHostSystemInfoByGUIDResponse, error) {
 	zlog.Info().Msgf("Updating Host (%s) system information", in.GetHostGuid())
+	//MOJ TRACE 2
+	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateHostSystemInfoByGUID")
+	defer tracing.StopTrace(ctx)
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
 			err := inv_errors.Errorfc(codes.PermissionDenied, "Request is blocked by RBAC")
@@ -150,6 +157,9 @@ func (s *server) UpdateInstanceStateStatusByHostGUID(
 	ctx context.Context,
 	in *pb.UpdateInstanceStateStatusByHostGUIDRequest,
 ) (*pb.UpdateInstanceStateStatusByHostGUIDResponse, error) {
+	//MOJ TRACE 3
+	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateInstanceStateStatusByHostGUID")
+	defer tracing.StopTrace(ctx)
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
 			err := inv_errors.Errorfc(codes.PermissionDenied, "Request is blocked by RBAC")
