@@ -19,6 +19,7 @@ import (
 	inv_client "github.com/open-edge-platform/infra-core/inventory/v2/pkg/client"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	inv_util "github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/validator"
 	"github.com/open-edge-platform/infra-managers/attestationstatus/pkg/config"
@@ -98,6 +99,10 @@ func GetInstanceIDByHostGUID(
 	tenantID string,
 	inHostGUID string,
 ) (string, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "AttestationStatusManager", "GetInstanceIDByHostGUID_KB")
+	defer tracing.StopTrace(ctx)
+
 	zlog.Debug().Msgf("GetInstanceIDByHostGUID tenantID=%s, HostGUID=%s", tenantID, inHostGUID)
 
 	childCtx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
@@ -132,6 +137,10 @@ func UpdateInstanceAttestationStatus(
 	instResID string,
 	instRes *computev1.InstanceResource,
 ) error {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "AttestationStatusManager", "UpdateInstanceAttestationStatus_KB")
+	defer tracing.StopTrace(ctx)
+
 	zlog.Debug().Msgf("Updating Instance (%s) for tenantID=%s state, status and status detail", instResID, tenantID)
 
 	childCtx, cancel := context.WithTimeout(ctx, *inventoryTimeout)

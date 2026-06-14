@@ -14,6 +14,7 @@ import (
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/client"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util/collections"
 )
@@ -284,6 +285,8 @@ func (tc *TelemetryCache) ListTelemetryProfileByRelation(tenantID, relationResou
 // LoadAllTelemetryProfiles loads all telemetry profiles into the cache.
 func (tc *TelemetryCache) LoadAllTelemetryProfiles() {
 	// TODO Current reconciliation is dumb, clean everything in the local cache and re-build it
+	ctx := tracing.StartTrace(context.Background(), "TelemetryManager", "LoadAllTelemetryProfiles_KB")
+	defer tracing.StopTrace(ctx)
 	ctx, cancel := context.WithTimeout(context.Background(), 1*time.Minute)
 	defer cancel()
 
@@ -316,6 +319,10 @@ func loadTelemetryProfilesFromInv(
 	ctx context.Context,
 	invClient client.TenantAwareInventoryClient,
 ) map[cacheKey]*telemetryv1.TelemetryProfile {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "TelemetryManager", "loadTelemetryProfilesFromInv_KB")
+	defer tracing.StopTrace(ctx)
+
 	filterRequest := inv_v1.ResourceFilter{
 		Resource: &inv_v1.Resource{Resource: &inv_v1.Resource_TelemetryProfile{}},
 		Filter:   "", // Empty filter, get all resources for the given type

@@ -52,6 +52,7 @@ func getLastIndex(resources []TelemetryResources, index int) int {
 
 // Deduplicate removes duplicate telemetry resources and combines them based on priority.
 func Deduplicate(resources []TelemetryResources) []TelemetryResources {
+
 	sort.Sort(ByMetrics(resources))
 
 	var deduplicated []TelemetryResources

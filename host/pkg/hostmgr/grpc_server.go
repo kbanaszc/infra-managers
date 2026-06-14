@@ -32,10 +32,9 @@ type server struct {
 func (s *server) UpdateHostStatusByHostGuid(ctx context.Context,
 	in *pb.UpdateHostStatusByHostGuidRequest,
 ) (*pb.HostStatusResp, error) {
-	zlog.Info().Msgf("Updating Host (%s) status", in.GetHostGuid())
-	//Moj span 1
-	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateHostStatusByHostGuid")
+	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateHostStatusByHostGuid_KB")
 	defer tracing.StopTrace(ctx)
+	zlog.Info().Msgf("Updating Host (%s) status", in.GetHostGuid())
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
 			err := inv_errors.Errorfc(codes.PermissionDenied, "Request is blocked by RBAC")
@@ -83,10 +82,9 @@ func (s *server) UpdateHostStatusByHostGuid(ctx context.Context,
 func (s *server) UpdateHostSystemInfoByGUID(ctx context.Context,
 	in *pb.UpdateHostSystemInfoByGUIDRequest,
 ) (*pb.UpdateHostSystemInfoByGUIDResponse, error) {
-	zlog.Info().Msgf("Updating Host (%s) system information", in.GetHostGuid())
-	//MOJ TRACE 2
-	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateHostSystemInfoByGUID")
+	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateHostSystemInfoByGUID_KB")
 	defer tracing.StopTrace(ctx)
+	zlog.Info().Msgf("Updating Host (%s) system information", in.GetHostGuid())
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
 			err := inv_errors.Errorfc(codes.PermissionDenied, "Request is blocked by RBAC")
@@ -157,8 +155,7 @@ func (s *server) UpdateInstanceStateStatusByHostGUID(
 	ctx context.Context,
 	in *pb.UpdateInstanceStateStatusByHostGUIDRequest,
 ) (*pb.UpdateInstanceStateStatusByHostGUIDResponse, error) {
-	//MOJ TRACE 3
-	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateInstanceStateStatusByHostGUID")
+	ctx = tracing.StartTrace(ctx, "HostManager", "UpdateInstanceStateStatusByHostGUID_KB")
 	defer tracing.StopTrace(ctx)
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
@@ -213,6 +210,9 @@ func (s *server) UpdateInstanceStateStatusByHostGUID(
 func (s *server) updateHostStatusIfNeeded(
 	ctx context.Context, tenantID string, host *computev1.HostResource, status *pb.HostStatus,
 ) error {
+	//MyTrace--------------
+	ctx = tracing.StartTrace(ctx, "HostManager", "updateHostStatusIfNeeded_KB")
+	defer tracing.StopTrace(ctx)
 	hostUUID := host.GetUuid()
 	// update host heartbeat
 	if err := alivemgr.UpdateHostHeartBeat(host); err != nil {

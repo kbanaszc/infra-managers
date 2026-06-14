@@ -13,6 +13,7 @@ import (
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/policy/rbac"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tenant"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	attestmgr_sb "github.com/open-edge-platform/infra-managers/attestationstatus/pkg/api/attestmgr/v1"
 	"github.com/open-edge-platform/infra-managers/attestationstatus/pkg/invclient"
 )
@@ -27,6 +28,9 @@ type server struct {
 func (s *server) UpdateInstanceAttestationStatusByHostGuid(ctx context.Context,
 	in *attestmgr_sb.UpdateInstanceAttestationStatusByHostGuidRequest,
 ) (*attestmgr_sb.UpdateInstanceAttestationStatusByHostGuidResponse, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "AttestationStatusManager", "UpdateInstanceAttestationStatusByHostGuid_KB")
+	defer tracing.StopTrace(ctx)
 	if s.authEnabled {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.UpdateKey) {
 			err := inv_errors.Errorfc(codes.PermissionDenied, "Request is blocked by RBAC")

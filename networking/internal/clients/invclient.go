@@ -20,6 +20,7 @@ import (
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/client"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/validator"
 	"github.com/open-edge-platform/infra-managers/networking/internal/utils"
@@ -154,6 +155,10 @@ func (n *NetInventoryClient) Stop() {
 func (n *NetInventoryClient) GetIPAddress(ctx context.Context, tenantID, resourceID string) (
 	*network_v1.IPAddressResource, error,
 ) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "GetIPAddress_KB")
+	defer tracing.StopTrace(ctx)
+
 	ctx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
 	// Get the resource and validate
@@ -174,6 +179,10 @@ func (n *NetInventoryClient) GetIPAddress(ctx context.Context, tenantID, resourc
 // Site can be undefined; meaning a query for all addresses not yet onboarded.
 func (n *NetInventoryClient) GetIPAddressesInSite(ctx context.Context, tenantID string, ipAddress *network_v1.IPAddressResource,
 ) ([]*network_v1.IPAddressResource, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "GetIPAddressesInSite_KB")
+	defer tracing.StopTrace(ctx)
+
 	ctx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
 	f := fmt.Sprintf("%s = %q AND %s = %q",
@@ -221,6 +230,9 @@ func (n *NetInventoryClient) GetIPAddressesInSite(ctx context.Context, tenantID 
 
 // FindIPAddresses finds existing IP addresses in Inventory.
 func (n *NetInventoryClient) FindIPAddresses(ctx context.Context) ([]*client.ResourceTenantIDCarrier, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "FindIPAddresses_KB")
+	defer tracing.StopTrace(ctx)
 	ctx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
 	res, err := util.GetResourceFromKind(inv_v1.ResourceKind_RESOURCE_KIND_IPADDRESS)
@@ -242,6 +254,9 @@ func (n *NetInventoryClient) FindIPAddresses(ctx context.Context) ([]*client.Res
 func (n *NetInventoryClient) UpdateIPAddressStatusAndState(ctx context.Context, tenantID, resourceID string,
 	ipAddress *network_v1.IPAddressResource,
 ) error {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "UpdateIPAddressStatusAndState_KB")
+	defer tracing.StopTrace(ctx)
 	ctx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
 	// Handcrafted PATCH update and validate before sending to Inventory

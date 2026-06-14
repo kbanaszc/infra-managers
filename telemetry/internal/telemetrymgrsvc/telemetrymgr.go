@@ -17,6 +17,7 @@ import (
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/policy/rbac"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tenant"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-managers/telemetry/internal/invclient"
 	pb "github.com/open-edge-platform/infra-managers/telemetry/pkg/api/telemetrymgr/v1"
 )
@@ -81,6 +82,10 @@ func (s *RPCServer) validateData() {
 }
 
 func (s *RPCServer) listProfilesByGUID(ctx context.Context, tenantID, uuid string) ([]*telemetryv1.TelemetryProfile, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "TelemetryManager", "listProfilesByGUID_KB")
+	defer tracing.StopTrace(ctx)
+
 	hostID, instID, err := s.telemetryClient.GetHostAndInstanceIDResourceByHostUUID(ctx, tenantID, uuid)
 	if err != nil {
 		zlog.InfraSec().InfraErr(err).Msgf("Failed to get instance for GUID %s", uuid)
@@ -94,6 +99,7 @@ func (s *RPCServer) listProfilesByGUID(ctx context.Context, tenantID, uuid strin
 func (s *RPCServer) GetTelemetryConfigByGUID(ctx context.Context,
 	guid *pb.GetTelemetryConfigByGuidRequest,
 ) (*pb.GetTelemetryConfigResponse, error) {
+
 	zlog.InfraSec().Debug().Str("guid", guid.Guid).Msg("GetTelemetryConfigByGuid with")
 	if s.enableAuth {
 		if !s.rbac.IsRequestAuthorized(ctx, rbac.GetKey) {

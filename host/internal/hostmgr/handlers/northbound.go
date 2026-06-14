@@ -15,6 +15,7 @@ import (
 	inv_client "github.com/open-edge-platform/infra-core/inventory/v2/pkg/client"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/validator"
 	"github.com/open-edge-platform/infra-managers/host/pkg/alivemgr"
@@ -174,7 +175,9 @@ func (nbh *HostManagerNBHandler) reconcileAll() error {
 	zlog.Info().Msg("Reconciling all hosts")
 	ctx, cancel := context.WithTimeout(context.Background(), *invclient.ListAllInventoryTimeout)
 	defer cancel()
-
+	//My Trace------------------------
+	ctx = tracing.StartTrace(ctx, "HostManager", "reconcileAll_KB")
+	defer tracing.StopTrace(ctx)
 	// hostIDs will contain all hosts that exist in the system, but are not deauthorized.
 	hostIDs, err := invclient.FindAllTrustedHosts(ctx, nbh.invClient)
 	// Note NOT_FOUND is ok, in case of different errors we stop
@@ -194,6 +197,11 @@ func (nbh *HostManagerNBHandler) reconcileAll() error {
 
 // Helper function to reconcile the resources.
 func (nbh *HostManagerNBHandler) reconcileResource(resource *inv_v1.Resource) {
+
+	//Moj Trace------------------------
+	ctx := tracing.StartTrace(context.Background(), "HostManager", "reconcileResource_KB")
+	defer tracing.StopTrace(ctx)
+
 	expectedKind := util.GetResourceKindFromResource(resource)
 
 	switch expectedKind {
@@ -207,6 +215,9 @@ func (nbh *HostManagerNBHandler) reconcileResource(resource *inv_v1.Resource) {
 }
 
 func monitorInstanceRunning(resource *inv_v1.Resource) {
+	//Moj Trace-------------------------
+	ctx := tracing.StartTrace(context.Background(), "HostManager", "monitorInstanceRunning_KB")
+	defer tracing.StopTrace(ctx)
 	instance := resource.GetInstance()
 	host := instance.Host
 
@@ -221,8 +232,12 @@ func monitorInstanceRunning(resource *inv_v1.Resource) {
 }
 
 func reconcileHost(resource *inv_v1.Resource) {
-	host := resource.GetHost()
 
+	//Moj Trace------------------------------
+	ctx := tracing.StartTrace(context.Background(), "HostManager", "reconcileHost_KB")
+	defer tracing.StopTrace(ctx)
+
+	host := resource.GetHost()
 	zlog.Debug().Msgf("Reconciling host (tID=%s, resID=%s)", host.GetTenantId(), host.GetResourceId())
 	// current state should be enough but in case of any potential issues/races
 	// it's more robust to use both desired and current states.

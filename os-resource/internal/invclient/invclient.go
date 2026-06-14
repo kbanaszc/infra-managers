@@ -21,6 +21,7 @@ import (
 	inv_client "github.com/open-edge-platform/infra-core/inventory/v2/pkg/client"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/validator"
 )
@@ -168,6 +169,9 @@ func (c *InventoryClient) GetTenantByResourceID(ctx context.Context,
 func (c *InventoryClient) ListOSResourcesForTenant(ctx context.Context,
 	tenantID string,
 ) ([]*osv1.OperatingSystemResource, error) {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "ListOSResourcesForTenant_KB")
+	defer tracing.StopTrace(ctx)
 	filter := &inv_v1.ResourceFilter{
 		Resource: &inv_v1.Resource{Resource: &inv_v1.Resource_Os{}},
 		Filter: fmt.Sprintf(`%s = %q`,
@@ -202,6 +206,9 @@ func (c *InventoryClient) ListInstancesForTenant(ctx context.Context,
 func (c *InventoryClient) CreateOSResource(
 	ctx context.Context, tenantID string, osRes *osv1.OperatingSystemResource,
 ) (string, error) {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "CreateOSResource_KB")
+	defer tracing.StopTrace(ctx)
 	res := &inv_v1.Resource{
 		Resource: &inv_v1.Resource_Os{
 			Os: osRes,
@@ -282,6 +289,9 @@ func (c *InventoryClient) UpdateTenantOSWatcher(
 func (c *InventoryClient) FindAllResources(ctx context.Context,
 	kinds []inv_v1.ResourceKind,
 ) ([]*inv_client.ResourceTenantIDCarrier, error) {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "FindAllResources_KB")
+	defer tracing.StopTrace(ctx)
 	var allResources []*inv_client.ResourceTenantIDCarrier
 	for _, kind := range kinds {
 		res, err := util.GetResourceFromKind(kind)
@@ -304,6 +314,9 @@ func (c *InventoryClient) FindAllResources(ctx context.Context,
 func (c *InventoryClient) FindOSResourceID(ctx context.Context,
 	tenantID, profileName, osImageVersion string,
 ) (string, error) {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "FindOSResourceID_KB")
+	defer tracing.StopTrace(ctx)
 	filter := &inv_v1.ResourceFilter{
 		Resource: &inv_v1.Resource{Resource: &inv_v1.Resource_Os{}},
 		Filter: fmt.Sprintf(`%s = %q AND %s = %q AND %s = %q`,
@@ -348,6 +361,9 @@ func (c *InventoryClient) FindOSResourceID(ctx context.Context,
 func (c *InventoryClient) UpdateOSResourceExistingCves(ctx context.Context,
 	tenantID string, osRes *osv1.OperatingSystemResource,
 ) error {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "UpdateOSResourceExistingCves_KB")
+	defer tracing.StopTrace(ctx)
 	fm := &fieldmaskpb.FieldMask{
 		Paths: []string{
 			osv1.OperatingSystemResourceFieldExistingCves,
@@ -368,6 +384,9 @@ func (c *InventoryClient) UpdateOSResourceExistingCves(ctx context.Context,
 func (c *InventoryClient) UpdateOSResourceFixedCves(ctx context.Context,
 	tenantID string, osRes *osv1.OperatingSystemResource,
 ) error {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "UpdateOSResourceFixedCves_KB")
+	defer tracing.StopTrace(ctx)
 	fm := &fieldmaskpb.FieldMask{
 		Paths: []string{
 			osv1.OperatingSystemResourceFieldFixedCves,

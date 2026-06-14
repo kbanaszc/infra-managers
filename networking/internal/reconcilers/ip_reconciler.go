@@ -40,6 +40,7 @@ func NewIPReconciler(cl *clients.NetInventoryClient, tracingEnabled bool) (*IPRe
 // Reconciliation helper to verify if reconciliation is needed.
 func (ipr *IPReconciler) skipReconciliation(request rec_v2.Request[ReconcilerID], ip *network_v1.IPAddressResource,
 ) rec_v2.Directive[ReconcilerID] {
+
 	if ip.DesiredState == ip.CurrentState {
 		return request.Ack()
 	}
@@ -50,7 +51,8 @@ func (ipr *IPReconciler) skipReconciliation(request rec_v2.Request[ReconcilerID]
 // Reconcile implements the main reconcile logic.
 func (ipr *IPReconciler) Reconcile(ctx context.Context, request rec_v2.Request[ReconcilerID]) rec_v2.Directive[ReconcilerID] {
 	if ipr.tracingEnabled {
-		ctx = tracing.StartTrace(ctx, "NetworkingManager", "IPReconciler")
+		//Moj_Trace--------------------------------
+		ctx = tracing.StartTrace(ctx, "NetworkingManager", "IPReconciler_KB")
 		defer tracing.StopTrace(ctx)
 	}
 	resourceID := request.ID.GetResourceID()
@@ -75,6 +77,9 @@ func (ipr *IPReconciler) Reconcile(ctx context.Context, request rec_v2.Request[R
 func (ipr *IPReconciler) reconcileIPAddress(ctx context.Context, request rec_v2.Request[ReconcilerID],
 	ip *network_v1.IPAddressResource,
 ) rec_v2.Directive[ReconcilerID] {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "reconcileIPAddress_KB")
+	defer tracing.StopTrace(ctx)
 	zlog.Debug().Msgf("Reconciling IPAddress %s, with Current state: %v, Desired state: %v.",
 		ip.GetAddress(), ip.GetCurrentState(), ip.GetDesiredState())
 	tenantID := request.ID.GetTenantID()
@@ -96,6 +101,9 @@ func (ipr *IPReconciler) reconcileIPAddress(ctx context.Context, request rec_v2.
 }
 
 func (ipr *IPReconciler) handleIPAllocation(ctx context.Context, tenantID string, ip *network_v1.IPAddressResource) error {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "handleIPAllocation_KB")
+	defer tracing.StopTrace(ctx)
 	newIP := &network_v1.IPAddressResource{
 		Status:       network_v1.IPAddressStatus_IP_ADDRESS_STATUS_ASSIGNMENT_ERROR,
 		StatusDetail: "IPAddress assignment is unsupported",
@@ -105,6 +113,9 @@ func (ipr *IPReconciler) handleIPAllocation(ctx context.Context, tenantID string
 }
 
 func (ipr *IPReconciler) handleIPDuplication(ctx context.Context, tenantID string, ip *network_v1.IPAddressResource) error {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "NetworkingManager", "handleIPDuplication_KB")
+	defer tracing.StopTrace(ctx)
 	ips, err := ipr.netClient.GetIPAddressesInSite(ctx, tenantID, ip)
 	// Any error we get here we are fine
 	if err != nil {

@@ -20,6 +20,7 @@ import (
 	as "github.com/open-edge-platform/infra-core/inventory/v2/pkg/artifactservice"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 )
 
 const (
@@ -169,6 +170,9 @@ func extractPackages(description string) []string {
 
 // GetLatestOsProfiles retrieves the latest OS profiles.
 func GetLatestOsProfiles(ctx context.Context, profileNames []string, tag string) (map[string][]*OSProfileManifest, error) {
+	//My Trace -------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "GetLatestOsProfiles_KB")
+	defer tracing.StopTrace(ctx)
 	enProfileRepo, err := getProfileRepoFromEnv()
 	if err != nil {
 		return map[string][]*OSProfileManifest{}, err
@@ -233,6 +237,9 @@ func getProfileRevisionsFromProfileRepo(ctx context.Context, enProfileRepo, pNam
 }
 
 func fetchOSProfile(ctx context.Context, repo, profileName, tag string) (*OSProfileManifest, error) {
+	//Moj Trace------------------------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "fetchOSProfile_KB")
+	defer tracing.StopTrace(ctx)
 	artifacts, err := as.DownloadArtifacts(ctx, repo+profileName, tag)
 	if err != nil || artifacts == nil || len(*artifacts) == 0 {
 		invErr := inv_errors.Errorf(
@@ -252,6 +259,9 @@ func fetchOSProfile(ctx context.Context, repo, profileName, tag string) (*OSProf
 
 // GetPackageManifest retrieves the package manifest for an OS profile.
 func GetPackageManifest(ctx context.Context, packageManifestURL string) (string, error) {
+	//Moj Trace ---------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "GetPackageManifest_KB")
+	defer tracing.StopTrace(ctx)
 	rsProxyAddress := os.Getenv(EnvNameRsFilesProxyAddress)
 	if rsProxyAddress == "" {
 		invErr := inv_errors.Errorf("%s env variable is not set", EnvNameRsFilesProxyAddress)
@@ -329,6 +339,8 @@ func getCVEsFromURL(ctx context.Context, osType, cveURL, cveType string) (string
 
 // downloadCVEData downloads CVE data from the given URL.
 func downloadCVEData(ctx context.Context, osType, cveURL, cveType string) ([]byte, error) {
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "downloadCVEData_KB")
+	defer tracing.StopTrace(ctx)
 	switch osType {
 	case "OS_TYPE_MUTABLE":
 		return downloadMutableCVEData(ctx, cveURL, cveType)
@@ -349,6 +361,9 @@ func downloadCVEData(ctx context.Context, osType, cveURL, cveType string) ([]byt
 
 // downloadMutableCVEData handles downloading and parsing CVE data for mutable OS types.
 func downloadMutableCVEData(ctx context.Context, cveURL, cveType string) ([]byte, error) {
+	//Moj Trace--------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "downloadMutableCVEData_KB")
+	defer tracing.StopTrace(ctx)
 	data, err := downloadAndDecompressCVEData(ctx, cveURL, cveType)
 	if err != nil {
 		return nil, err
@@ -473,6 +488,9 @@ func extractCVEIDAndUSN(def Definition, cveType string) (string, bool) {
 
 // downloadImmutableCVEData handles downloading CVE data for immutable OS types.
 func downloadImmutableCVEData(ctx context.Context, rsProxyAddress, cveURL, cveType string) ([]byte, error) {
+	//Moj Trace --------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "downloadImmutableCVEData_KB")
+	defer tracing.StopTrace(ctx)
 	url := "http://" + rsProxyAddress + cveURL
 	zlog.InfraSec().Info().Msgf("Downloading %s CVEs list from URL: %s", cveType, url)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)

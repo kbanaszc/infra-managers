@@ -18,6 +18,7 @@ import (
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/client"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util/collections"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/validator"
 )
@@ -185,6 +186,10 @@ func (c *TelemetryInventoryClient) GetHostAndInstanceIDResourceByHostUUID(ctx co
 	hostID, instanceID string,
 	err error,
 ) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "TelemetryManager", "GetHostAndInstanceIDResourceByHostUUID_KB")
+	defer tracing.StopTrace(ctx)
+
 	zlog.Debug().Msgf("GetHostAndInstanceIDResourceByHostUUID: tenantID=%s, HostUUID=%s", tenantID, hostUUID)
 
 	childCtx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
@@ -212,6 +217,10 @@ func (c *TelemetryInventoryClient) GetHostAndInstanceIDResourceByHostUUID(ctx co
 func (c *TelemetryInventoryClient) ListTelemetryProfilesByHostAndInstanceID(
 	ctx context.Context, tenantID, hostID, instanceID string,
 ) ([]*telemetryv1.TelemetryProfile, error) {
+
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "TelemetryManager", "ListTelemetryProfilesByHostAndInstanceID_KB")
+	defer tracing.StopTrace(ctx)
 	treeResIDs, err := c.getHostHierarchy(ctx, tenantID, hostID)
 	if err != nil {
 		return nil, err
@@ -232,6 +241,9 @@ func (c *TelemetryInventoryClient) getHostHierarchy(
 	ctx context.Context,
 	tenantID, hostID string,
 ) ([]string, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "TelemetryManager", "getHostHierarchy_KB")
+	defer tracing.StopTrace(ctx)
 	ctx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
 	tree, err := c.Client.GetTreeHierarchy(

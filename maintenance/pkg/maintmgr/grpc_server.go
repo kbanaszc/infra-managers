@@ -13,6 +13,7 @@ import (
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/policy/rbac"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tenant"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	pb "github.com/open-edge-platform/infra-managers/maintenance/pkg/api/maintmgr/v1"
 	mmgr_error "github.com/open-edge-platform/infra-managers/maintenance/pkg/errors"
 	"github.com/open-edge-platform/infra-managers/maintenance/pkg/invclient"
@@ -30,6 +31,9 @@ func (s *server) PlatformUpdateStatus(ctx context.Context,
 	in *pb.PlatformUpdateStatusRequest,
 ) (*pb.PlatformUpdateStatusResponse, error) {
 	// TODO: refactor to reduce cyclomatic complexity
+	//Moj Trace-------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "PlatformUpdateStatus_KB")
+	defer tracing.StopTrace(ctx)
 	zlog.Info().Msgf("PlatformUpdateStatus: GUID=%s", in.GetHostGuid())
 	zlog.Debug().Msgf("PlatformUpdateStatus: request=%v", in)
 	if s.authEnabled {
@@ -87,7 +91,7 @@ func (s *server) PlatformUpdateStatus(ctx context.Context,
 		return nil, err
 	}
 
-	scheresp, err := maintgmr_util.PopulateUpdateSchedule(rsRes, closestSingleSched)
+	scheresp, err := maintgmr_util.PopulateUpdateSchedule(ctx, rsRes, closestSingleSched)
 	if err != nil {
 		return nil, err
 	}

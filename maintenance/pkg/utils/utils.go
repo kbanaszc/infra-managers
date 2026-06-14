@@ -7,6 +7,7 @@
 package utils
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -24,6 +25,7 @@ import (
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
 	inv_status "github.com/open-edge-platform/infra-core/inventory/v2/pkg/status"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	pb "github.com/open-edge-platform/infra-managers/maintenance/pkg/api/maintmgr/v1"
 	mmgr_error "github.com/open-edge-platform/infra-managers/maintenance/pkg/errors"
 	mm_status "github.com/open-edge-platform/infra-managers/maintenance/pkg/status"
@@ -61,9 +63,11 @@ func IsHostUntrusted(hostres *computev1.HostResource) bool {
 }
 
 // PopulateUpdateSchedule returns a populated SB UpdateSchedule given the provided repeated schedules and single schedule.
-func PopulateUpdateSchedule(rsResources []*schedule_v1.RepeatedScheduleResource,
+func PopulateUpdateSchedule(ctx context.Context, rsResources []*schedule_v1.RepeatedScheduleResource,
 	ssRes *schedule_v1.SingleScheduleResource,
 ) (*pb.UpdateSchedule, error) {
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "PopulateUpdateSchedule_KB")
+	defer tracing.StopTrace(ctx)
 	var sche pb.UpdateSchedule
 	if len(rsResources) > 0 {
 		// Populate the deprecated field

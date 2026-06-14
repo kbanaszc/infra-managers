@@ -23,6 +23,7 @@ import (
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
 	inv_status "github.com/open-edge-platform/infra-core/inventory/v2/pkg/status"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/validator"
 	"github.com/open-edge-platform/infra-managers/maintenance/pkg/status"
@@ -83,6 +84,9 @@ func NewInvGrpcClient(
 // ListSingleSchedules lists all single schedules from the inventory.
 func ListSingleSchedules(ctx context.Context, cli InvGrpcClient, tenantID string, hostRes *computev1.HostResource,
 ) ([]*schedules_v1.SingleScheduleResource, error) {
+	//Moj Trace--------------------------------------------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "ListSingleSchedules_KB")
+	defer tracing.StopTrace(ctx)
 	hostID := hostRes.GetResourceId()
 	return loadSingleSchedulesFromCache(ctx, cli, tenantID, hostID)
 }
@@ -120,6 +124,9 @@ func loadSingleSchedulesFromCache(ctx context.Context, cli InvGrpcClient, tenant
 // ListRepeatedSchedules lists all repeated schedules from the inventory.
 func ListRepeatedSchedules(ctx context.Context, cli InvGrpcClient, tenantID string, hostRes *computev1.HostResource,
 ) ([]*schedules_v1.RepeatedScheduleResource, error) {
+	//Moj Trace -----------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "ListRepeatedSchedules_KB")
+	defer tracing.StopTrace(ctx)
 	hostID := hostRes.GetResourceId()
 	return loadRepeatedSchedulesFromCache(ctx, cli, tenantID, hostID)
 }
@@ -163,6 +170,9 @@ func GetInstanceResourceByHostGUID(
 	*computev1.InstanceResource,
 	error,
 ) {
+	//Moj Trace---------------------------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "GetInstanceResourceByHostGUID_KB")
+	defer tracing.StopTrace(ctx)
 	zlog.Debug().Msgf("GetInstanceResourceByHostGUID: tenantID=%s, HostGUID=%s", tenantID, hostGUID)
 	childCtx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
@@ -191,6 +201,9 @@ func GetInstanceResourceByHostGUID(
 func GetOSUpdatePolicyByInstanceID(
 	ctx context.Context, c inv_client.TenantAwareInventoryClient, tenantID string, instanceID string,
 ) (*computev1.OSUpdatePolicyResource, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "GetOSUpdatePolicyByInstanceID_KB")
+	defer tracing.StopTrace(ctx)
 	// TODO: Optimize and use caches, we could use ResourceID based caches.
 	zlog.Debug().Msgf("GetOSUpdatePolicyByInstanceID: tenantID=%s, InstanceID=%s", tenantID, instanceID)
 	childCtx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
@@ -246,6 +259,10 @@ func UpdateInstance(
 	instanceID string,
 	updatePlan InstanceUpdatePlan,
 ) error {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "UpdateInstance_KB")
+	defer tracing.StopTrace(ctx)
+
 	zlog.Debug().Msgf("UpdateInstanceStatus: tenantID=%s, InstanceID=%s, NewUpdateStatus=%v",
 		tenantID, instanceID, updatePlan.Status)
 
@@ -440,6 +457,9 @@ func GetOSResourceByID(
 func CreateOSUpdateRun(
 	ctx context.Context, c inv_client.TenantAwareInventoryClient, tenantID string, osUpRun *computev1.OSUpdateRunResource,
 ) (*computev1.OSUpdateRunResource, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "CreateOSUpdateRun_KB")
+	defer tracing.StopTrace(ctx)
 	childCtx, cancel := context.WithTimeout(ctx, *inventoryTimeout)
 	defer cancel()
 
@@ -490,6 +510,10 @@ func UpdateOSUpdateRun(
 	updateStatusDetail string,
 	runResID string,
 ) error {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "UpdateOSUpdateRun_KB")
+	defer tracing.StopTrace(ctx)
+
 	zlog.Debug().Msgf(
 		"UpdateInstanceStatus: tenantID=%s, InstanceID=%s, OSUpdateRunID=%s, NewUpdateStatus=%v, LastUpdateDetail=%s",
 		tenantID, instanceID, runResID, &updateStatus, updateStatusDetail)
@@ -548,6 +572,10 @@ func GetLatestOSUpdateRunByInstanceID(
 	tenantID, instID string,
 	completionFilter OSUpdateRunCompletionFilter,
 ) (*computev1.OSUpdateRunResource, error) {
+	//Moj_Trace--------------------------------
+	ctx = tracing.StartTrace(ctx, "MaintenanceManager", "GetLatestOSUpdateRunByInstanceID_KB")
+	defer tracing.StopTrace(ctx)
+
 	// TODO: Add caching layer
 	zlog.Debug().Msgf("GetLatestOSUpdateRunByInstanceIDWithCompletionFilter: tenantID=%s, instance=%s, filter=%d",
 		tenantID, instID, completionFilter)

@@ -4,6 +4,7 @@
 package utils_test
 
 import (
+	"context"
 	"sort"
 	"testing"
 
@@ -86,7 +87,7 @@ func TestGetHostSchedule(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			sched, err := util.PopulateUpdateSchedule(tt.rSched, tt.sSched)
+			sched, err := util.PopulateUpdateSchedule(context.Background(), tt.rSched, tt.sSched)
 			if !tt.valid {
 				require.Error(t, err)
 				require.Nil(t, sched)
@@ -332,7 +333,7 @@ func TestValidateCronFieldsRepeatedSchedule(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := util.PopulateUpdateSchedule(tc.rSched, tc.sSched)
+			_, err := util.PopulateUpdateSchedule(context.Background(), tc.rSched, tc.sSched)
 			if err != nil {
 				if !tc.valid {
 					assert.Error(t, err)

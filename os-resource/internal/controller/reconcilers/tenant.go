@@ -12,6 +12,7 @@ import (
 	tenant_v1 "github.com/open-edge-platform/infra-core/inventory/v2/pkg/api/tenant/v1"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-managers/os-resource/internal/common"
 	"github.com/open-edge-platform/infra-managers/os-resource/internal/fsclient"
 	"github.com/open-edge-platform/infra-managers/os-resource/internal/invclient"
@@ -49,6 +50,9 @@ func NewTenantReconciler(c *invclient.InventoryClient, osConf common.OsConfig) *
 func (tr *TenantReconciler) Reconcile(ctx context.Context,
 	request rec_v2.Request[ReconcilerID],
 ) rec_v2.Directive[ReconcilerID] {
+	//Moj Trace------------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "ReconcileTenant_KB")
+	defer tracing.StopTrace(ctx)
 	tenantID, resourceID := UnwrapReconcilerID(request.ID)
 
 	zlogTenant.Info().Msgf("Reconciling Tenant, tenantID=%s resourceID=%s", tenantID, resourceID)

@@ -11,6 +11,7 @@ import (
 	inv_v1 "github.com/open-edge-platform/infra-core/inventory/v2/pkg/api/inventory/v1"
 	inv_errors "github.com/open-edge-platform/infra-core/inventory/v2/pkg/errors"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/logging"
+	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/tracing"
 	"github.com/open-edge-platform/infra-core/inventory/v2/pkg/util"
 	"github.com/open-edge-platform/infra-managers/os-resource/internal/common"
 	"github.com/open-edge-platform/infra-managers/os-resource/internal/controller/reconcilers"
@@ -131,6 +132,9 @@ func (c *OSResourceController) reconcileAll(isPeriodicReconciliation bool) error
 	// Note: We use reconciliationTimeout (180s) which accommodates CVE download operations
 	ctx, cancel := context.WithTimeout(context.Background(), reconciliationTimeout)
 	defer cancel()
+	// Moj Trace--------------------
+	ctx = tracing.StartTrace(ctx, "OSResourceManager", "reconcileAll_KB")
+	defer tracing.StopTrace(ctx)
 
 	resourceKinds := []inv_v1.ResourceKind{
 		inv_v1.ResourceKind_RESOURCE_KIND_TENANT,
